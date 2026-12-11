@@ -43,8 +43,9 @@ carry `X-Robots-Tag: noindex` so a preview copy is never indexed.
 later and `not_found_handling` set, Cloudflare sends browser navigations
 (page loads and form posts) straight to the static files unless it is on.
 Without it a visitor's form post gets a 405 and the redirects above only work
-for non-browser clients. The cost is that every request counts against the
-Workers request allowance (100,000 a day on the free plan), which is far more
+for non-browser clients. The cost is that the Worker now runs for every
+request, static files included, so each one most likely counts against the
+Workers request allowance (100,000 a day on the free plan). That is far more
 than this site uses.
 
 ## Deploying
@@ -56,10 +57,17 @@ npx wrangler deploy
 ```
 
 Or connect this repository under Workers Builds (Cloudflare's Git
-integration) in the same account: build command empty, deploy command
-`npx wrangler deploy`. Pushes to `main` then deploy on their own, and
-non-production branches can be given preview URLs
-(`npx wrangler versions upload` as the non-production deploy command).
+integration) in the same account: **Workers & Pages > Create application >
+GitHub**, pick this repository, and leave the deploy command as
+`npx wrangler deploy`. The Worker's name in the dashboard must be
+`auburnumc-website`, matching `name` in `wrangler.jsonc`, or the build fails.
+Pushes to `main` then deploy on their own.
+
+For a preview link on every pull request, turn on **Enable Preview Builds**
+(Settings > Build > Branch control) and leave the preview command as
+`npx wrangler preview`. Do not switch it to `npx wrangler versions upload`:
+Cloudflare does not generate version URLs for a Worker that has a Durable
+Object, and this one does (the per-IP form limiter).
 
 Until the `routes` block in `wrangler.jsonc` is uncommented, a deploy only
 publishes to the Worker's `workers.dev` address. Nothing changes on
