@@ -1,0 +1,63 @@
+{
+  // Cloudflare Worker for auburnumcva.org — serves the static site AND the
+  // two form handlers (/api/contact and /api/facilities-use, which email
+  // MAIL_TO through Microsoft Graph). Same design as the knoxtaxes-website
+  // and smartwebusa-website Workers; see README.md for setup.
+  "name": "auburnumc-website",
+  "main": "src/index.js",
+  "compatibility_date": "2025-05-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    // Send every request through src/index.js first. Without this, browser
+    // page loads and form posts (navigation requests) go straight to the
+    // static files and never reach the redirects or the form handlers.
+    "run_worker_first": true
+  },
+  // Until go-live the site is only reachable at its workers.dev preview
+  // address. To go live, uncomment "routes" and deploy: that points
+  // auburnumcva.org and www at this Worker. See "Going live" in README.md
+  // BEFORE doing this — it replaces the old site.
+  "workers_dev": true,
+  // "routes": [
+  //   { "pattern": "auburnumcva.org", "custom_domain": true },
+  //   { "pattern": "www.auburnumcva.org", "custom_domain": true }
+  // ],
+  // Non-secret config. Secrets (TENANT_ID, CLIENT_ID, CLIENT_SECRET, and the
+  // optional TURNSTILE_SECRET) are set separately and never committed.
+  // Turnstile turns on once TURNSTILE_SITEKEY (public, below) and the
+  // TURNSTILE_SECRET secret are both set.
+  "vars": {
+    "CANONICAL_HOST": "auburnumcva.org",
+    // Hostnames that 301 to CANONICAL_HOST.
+    "REDIRECT_HOSTS": "www.auburnumcva.org",
+    // The mailbox the forms send as, and where submissions are delivered
+    // (several addresses may be separated by commas).
+    "MAIL_SENDER": "noreply@auburnumcva.org",
+    "MAIL_TO": "office@auburnumcva.org",
+    "TURNSTILE_SITEKEY": "",
+    // Hostnames the widget may be solved on; siteverify results from anywhere else are rejected.
+    "TURNSTILE_HOSTNAMES": "auburnumcva.org"
+  },
+  // Strict per-IP cap on form attempts (10 per hour; constants in src/index.js).
+  "durable_objects": {
+    "bindings": [{ "name": "FORM_IP_LIMITER", "class_name": "FormIpLimiter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FormIpLimiter"] }],
+  // Approximate flood guard on form POSTs: 3 per 60 seconds per edge server
+  // (period must be 10 or 60). namespace_id is any integer unique within the
+  // Cloudflare account (smartwebusa-website uses 1001, knoxtaxes-website 1002).
+  "ratelimits": [
+    {
+      "name": "FORM_RATE_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 3, "period": 60 }
+    }
+  ],
+  // Keeps Worker logs, including the reason each spam submission was dropped.
+  "observability": {
+    "enabled": true
+  }
+}

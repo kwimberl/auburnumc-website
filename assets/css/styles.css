@@ -1,0 +1,190 @@
+/* Auburn United Methodist Church — site styles.
+   One stylesheet for every page. Colors and fonts are set once in :root
+   below; change them there and the whole site follows.
+   Headings: Raleway. Body text: Open Sans. */
+:root{
+  --sage:#5D7264;        /* main green: buttons, icons, overlays */
+  --sage-dark:#4F6356;   /* green on hover */
+  --clay-dark:#BF5233;   /* terracotta: Give button, band, photo caption (deep enough for white text) */
+  --cream:#F8F5F1;       /* tinted section background */
+  --ink:#111111;         /* headings */
+  --text:#222222;        /* body text */
+  --muted:#5B5B5B;
+  --border:#D9D9D9;
+  --maxw:1200px;
+  --heading:"Raleway",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --body:"Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);color:var(--text);background:#fff;line-height:1.55;font-size:18px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--heading);color:var(--ink);font-weight:500;line-height:1.1}
+h1{font-size:clamp(2.2rem,5vw,3.75rem)}
+h2{font-size:clamp(1.8rem,3.6vw,2.8rem)}
+h3{font-size:1.5rem}
+p{margin:0 0 1rem}
+a{color:var(--sage-dark)}
+a:hover{color:var(--ink)}
+img{max-width:100%;height:auto;display:block}
+ul{padding-left:1.25rem}
+:focus-visible{outline:3px solid #1a4fd6;outline-offset:2px}
+.container{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+.center{text-align:center}
+.skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--ink);padding:10px 16px;z-index:100}
+.skip-link:focus{left:10px;top:10px}
+
+/* Buttons */
+.btn{display:inline-block;font-family:var(--body);font-size:1rem;font-weight:400;line-height:1.3;padding:12px 24px;border-radius:3px;border:1px solid transparent;text-decoration:none;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.btn-sage{background:var(--sage);color:#fff}
+.btn-sage:hover{background:var(--sage-dark);color:#fff}
+.btn-clay{background:var(--clay-dark);color:#fff}
+.btn-clay:hover{background:#A9462A;color:#fff}
+.btn-outline{background:transparent;color:#fff;border-color:#fff}
+.btn-outline:hover{background:rgba(255,255,255,.15);color:#fff}
+.btn-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:22px}
+.center .btn-row,.hero .btn-row{justify-content:center}
+
+/* Header — sits on top of the hero photo */
+.site-header{position:absolute;top:0;left:0;right:0;z-index:20}
+.site-header .nav{display:flex;align-items:center;gap:24px;padding-top:18px;padding-bottom:18px}
+.site-header .brand{font-family:var(--heading);font-weight:600;font-size:1.25rem;color:#fff;text-decoration:none;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.site-header nav{margin-right:auto}
+.nav-links{display:flex;list-style:none;gap:6px;padding:0;margin:0 0 0 12px}
+.nav-links a{display:block;font-family:"Montserrat",var(--heading);font-weight:500;font-size:1.1rem;color:#fff;text-decoration:none;padding:10px 16px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.nav-links a:hover,.nav-links a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px}
+.nav-links .nav-extra{display:none}
+.header-cta{border-color:rgba(255,255,255,.65)}
+.nav-toggle{display:none;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:3px;font-size:1.4rem;line-height:1;padding:8px 12px;cursor:pointer;margin-left:auto}
+
+/* Hero */
+.hero{position:relative;background:#3d4a41 center/cover no-repeat;color:#fff;padding:150px 0 110px;min-height:620px;display:flex;align-items:center}
+.hero::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.hero .container{position:relative;width:100%}
+.hero-panel{background:rgba(25,28,30,.62);padding:64px 40px;text-align:center;max-width:1120px;margin:0 auto}
+.hero h1{color:#fff;max-width:26ch;margin:0 auto}
+.hero .sub{font-family:var(--heading);font-size:clamp(1.15rem,2.4vw,1.75rem);line-height:1.2;margin:18px auto 0;max-width:34ch}
+/* Short plain hero for pages without a photo (privacy, terms, 404) */
+.hero.plain{background:var(--sage);min-height:0;padding:130px 0 56px}
+.hero.plain::before{display:none}
+.hero.plain .hero-panel{background:none;padding:0}
+
+/* Sections */
+.section{padding:72px 0}
+.section.tint{background:var(--cream)}
+.section h2{margin-bottom:18px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.split.reverse > :first-child{order:2}
+.split img{width:100%;object-fit:cover}
+.square{aspect-ratio:1/1}
+.portrait{aspect-ratio:4/5}
+/* Two overlapping photos */
+.img-pair{position:relative;padding:0 0 12% 12%}
+.img-pair .main{aspect-ratio:4/5;width:100%;object-fit:cover}
+.img-pair .inset{position:absolute;left:0;bottom:0;width:52%;aspect-ratio:1/1;object-fit:cover;border:6px solid #fff}
+/* Photo with a caption box across the bottom corner */
+.img-tag{position:relative;padding:0 0 6% 0}
+.img-tag .tag{position:absolute;right:-4%;bottom:0;background:var(--clay-dark);color:#fff;font-family:var(--heading);font-size:clamp(1.3rem,2.6vw,2.1rem);line-height:1.2;text-align:center;padding:24px 28px;max-width:75%}
+
+/* Terracotta call-to-action band */
+.band{background:var(--clay-dark);color:#fff;padding:44px 0}
+.band .container{display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.band h2{color:#fff;font-size:clamp(1.5rem,3vw,2.2rem);max-width:22ch;margin:0}
+
+/* Service times / events */
+.times{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:760px;margin:28px auto 0}
+.time-card{border:2px solid var(--sage);padding:28px 20px;text-align:center;background:#fff}
+.time-card .when{font-family:var(--heading);font-size:2rem;color:var(--sage-dark);line-height:1.1}
+.time-card h3{font-size:1.25rem;margin:8px 0 6px}
+.time-card p{margin:0;font-size:1rem;color:var(--muted)}
+.calendar-wrap{margin-top:32px;border:1px solid var(--border)}
+.calendar-wrap iframe{display:block;width:100%;height:600px;border:0}
+
+/* Photo grid */
+.photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:32px}
+.photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover}
+
+/* Ministry cards: photo with a green wash and white text */
+.ministry-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:32px}
+.ministry{position:relative;min-height:335px;background:var(--sage) center/cover no-repeat;color:#fff;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:36px 28px}
+.ministry::before{content:"";position:absolute;inset:0;background:rgba(72,92,80,.78)}
+.ministry > *{position:relative}
+.ministry h3{color:#fff;font-size:clamp(1.6rem,3vw,2.4rem);margin-bottom:14px}
+.ministry p{margin:0;font-size:1.1rem}
+
+/* Numbered steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px}
+.step{background:#fff;border:1px solid #E6E6E6;border-radius:4px;padding:32px 26px;text-align:center}
+.step .num{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--sage);color:#fff;font-weight:700;font-size:1.4rem;margin-bottom:18px}
+.step h3{font-family:var(--body);font-weight:400;font-size:1.6rem;margin-bottom:14px}
+.step p{margin:0}
+
+/* Contact info cards */
+.info-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.info-card{border:2px solid var(--sage);padding:28px 20px;text-align:center}
+.info-card svg{width:40px;height:40px;fill:var(--sage);margin-bottom:14px}
+.info-card h2{font-size:2rem;margin-bottom:12px}
+.info-card p{margin:0}
+.info-card a{text-decoration:none}
+.info-card a:hover{text-decoration:underline}
+.map-wrap{position:relative;aspect-ratio:16/9;border:1px solid var(--border);margin-top:32px}
+.map-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* Forms */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:640px;margin:28px auto 0;text-align:left}
+.form .full{grid-column:1 / -1}
+.form label,.form legend{display:block;font-weight:700;font-size:1rem;color:var(--ink);margin-bottom:6px}
+.form .req{color:#B3261E}
+.form .hint{display:block;font-weight:400;font-size:.88rem;color:var(--muted);margin-top:4px}
+.form input[type=text],.form input[type=email],.form input[type=tel],.form input[type=number],.form input[type=date],.form input[type=time],.form textarea{width:100%;font-family:var(--body);font-size:1rem;color:var(--text);padding:11px 12px;border:1px solid #8A8A8A;border-radius:3px;background:#fff}
+.form textarea{min-height:120px;resize:vertical}
+.form fieldset{border:0}
+.form .radios{display:flex;gap:24px}
+.form .radios label,.form .check label{font-weight:400;display:flex;align-items:flex-start;gap:10px;margin:0}
+.form .radios input,.form .check input{width:20px;height:20px;margin-top:3px;flex:none}
+.form-status{max-width:640px;margin:20px auto 0;padding:14px 16px;border-radius:4px;border:1px solid;text-align:left}
+.form-status.ok{border-color:#2D6A4F;background:#E9F3EC;color:#14532d}
+.form-status.err{border-color:#B3261E;background:#FDECEC;color:#7a1f1a}
+.honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* Long text pages (privacy, terms, guidelines) */
+.prose{max-width:800px;margin:0 auto}
+.prose h2{font-size:1.5rem;margin:32px 0 10px}
+.prose h3{font-size:1.2rem;margin:20px 0 8px}
+.prose ul{margin:0 0 1rem}
+
+/* Footer */
+.site-footer{border-top:1px solid #777;padding:56px 0 0;font-size:1rem}
+.footer-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:48px;padding-bottom:56px}
+.site-footer h2{font-family:"Montserrat",var(--heading);font-size:1.4rem;margin-bottom:14px}
+.site-footer ul{list-style:none;padding:0}
+.site-footer li{margin-bottom:8px}
+.site-footer a{color:var(--ink);text-decoration:none}
+.site-footer a:hover{text-decoration:underline}
+.site-footer .contact-line{display:flex;align-items:center;gap:10px}
+.site-footer .contact-line svg{width:18px;height:18px;fill:var(--sage);flex:none}
+.footer-bottom{border-top:1px solid #777;padding:20px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.9rem}
+.footer-bottom nav{display:flex;gap:18px}
+
+/* Tablet and phone */
+@media(max-width:900px){
+  .split{grid-template-columns:1fr;gap:36px}
+  .split.reverse > :first-child{order:0}
+  .img-tag .tag{right:0}
+  .footer-grid{grid-template-columns:1fr;gap:32px}
+  .info-cards,.steps,.times{grid-template-columns:1fr}
+  .ministry-grid,.photo-grid{grid-template-columns:1fr}
+  .hero{padding:120px 0 64px;min-height:0}
+  .hero-panel{padding:40px 20px}
+  .section{padding:52px 0}
+  .header-cta{display:none}
+  .nav-toggle{display:block}
+  .nav-links{display:none;position:absolute;top:100%;left:12px;right:12px;flex-direction:column;gap:0;background:#fff;margin:0;padding:8px 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .nav-links.open{display:flex}
+  .nav-links a{color:var(--ink);text-shadow:none;padding:12px 20px}
+  .nav-links .nav-extra{display:block}
+}
+@media(max-width:560px){
+  body{font-size:17px}
+  .form{grid-template-columns:1fr}
+  .band .container{flex-direction:column;align-items:flex-start}
+}

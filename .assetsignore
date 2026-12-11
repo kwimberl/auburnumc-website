@@ -1,0 +1,15 @@
+wrangler.jsonc
+src
+package.json
+package-lock.json
+node_modules
+.wrangler
+.dev.vars
+.assetsignore
+.gitignore
+.git
+.github
+README.md
+EDITING.md
+CREDITS.md
+assets/docs/README.txt
