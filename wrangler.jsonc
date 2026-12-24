@@ -59,5 +59,29 @@
   // Keeps Worker logs, including the reason each spam submission was dropped.
   "observability": {
     "enabled": true
+  },
+  // Settings for the preview built from each pull request (`wrangler preview`).
+  // Previews inherit none of the vars or bindings above, so they are repeated.
+  // MAIL_SENDER and MAIL_TO are blank on purpose: a preview form must never
+  // email the church office. Do not add the mail secrets to previews either.
+  "previews": {
+    "vars": {
+      "CANONICAL_HOST": "auburnumcva.org",
+      "REDIRECT_HOSTS": "",
+      "MAIL_SENDER": "",
+      "MAIL_TO": "",
+      "TURNSTILE_SITEKEY": "",
+      "TURNSTILE_HOSTNAMES": ""
+    },
+    "durable_objects": {
+      "bindings": [{ "name": "FORM_IP_LIMITER", "class_name": "FormIpLimiter" }]
+    },
+    "ratelimits": [
+      {
+        "name": "FORM_RATE_LIMITER",
+        "namespace_id": "1004",
+        "simple": { "limit": 3, "period": 60 }
+      }
+    ]
   }
 }
