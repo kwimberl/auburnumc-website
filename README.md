@@ -69,9 +69,8 @@ For a preview link on every pull request, turn on **Enable Preview Builds**
 Cloudflare does not generate version URLs for a Worker that has a Durable
 Object, and this one does (the per-IP form limiter).
 
-Until the `routes` block in `wrangler.jsonc` is uncommented, a deploy only
-publishes to the Worker's `workers.dev` address. Nothing changes on
-auburnumcva.org.
+The `routes` block in `wrangler.jsonc` lists the two live hostnames, so a
+deploy updates auburnumcva.org itself.
 
 ### One-time setup for the forms
 
@@ -130,29 +129,30 @@ token, origin check, flood guard and per-IP hourly cap. To test a form on the
 `workers.dev` address with Turnstile on, add that hostname to both the widget
 and `TURNSTILE_HOSTNAMES`.
 
-### Going live
+### Domain and rolling back
 
-The domain's DNS is already on Cloudflare. Before this, the old WordPress
-site at Hostinger answered on the apex `A` record (`194.163.46.197`) and a
-proxied `www` record.
+The site went live on December 24, 2026. `auburnumcva.org` and
+`www.auburnumcva.org` are custom domains on this Worker (its **Domains** tab
+in Cloudflare), which also creates their DNS records and certificates.
 
-1. Take a full backup of the WordPress site at Hostinger.
-2. Send a test through each form on the `workers.dev` address and confirm it
-   arrives at `MAIL_TO`.
-3. In Cloudflare DNS, note the current `A` record for `auburnumcva.org` and
-   the record for `www`, then delete both. A custom-domain deploy refuses to
-   overwrite existing records.
-4. Uncomment `routes` in `wrangler.jsonc` and deploy. The deploy creates the
-   DNS records and certificates for both hostnames.
-5. Do not touch `MX`, the SPF `TXT` record, `_dmarc`, or any `autodiscover`
-   record. Email is on Microsoft 365 and is independent of the website.
-6. Load `https://auburnumcva.org/` and `https://www.auburnumcva.org/about/`
-   (should redirect to the apex), and submit both forms once more.
+Do not touch `MX`, the SPF `TXT` record, `_dmarc`, the `_domainkey` records,
+or `autodiscover`. Email is on Microsoft 365 and is independent of the
+website.
 
-**To roll back:** comment `routes` out again and deploy (or remove the two
-custom domains in the dashboard), then recreate the `A` record and the `www`
-record exactly as noted in step 3. Leave the Hostinger plan running for a few
-weeks after go-live so this stays possible.
+**To roll back** to the old WordPress site at Hostinger:
+
+1. Comment `routes` out in `wrangler.jsonc` and merge, so a later deploy does
+   not add the domains again.
+2. Remove both custom domains on the Worker's **Domains** tab.
+3. In Cloudflare DNS, recreate the two records the old site used:
+
+   | Type | Name | Content | Proxy | TTL |
+   |------|------|---------|-------|-----|
+   | A | `auburnumcva.org` | `194.163.46.197` | DNS only | Auto |
+   | CNAME | `www` | `auburnumcva.org` | Proxied | Auto |
+
+This works only while the Hostinger plan is running, so take a full backup
+there and keep the plan for a few weeks after go-live.
 
 ## Local preview
 

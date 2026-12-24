@@ -16,15 +16,13 @@
     // static files and never reach the redirects or the form handlers.
     "run_worker_first": true
   },
-  // Until go-live the site is only reachable at its workers.dev preview
-  // address. To go live, uncomment "routes" and deploy: that points
-  // auburnumcva.org and www at this Worker. See "Going live" in README.md
-  // BEFORE doing this — it replaces the old site.
+  // Live since 2026-12-24 on auburnumcva.org and www (which redirects to it).
+  // To go back to the old site, see "Domain and rolling back" in README.md.
   "workers_dev": true,
-  // "routes": [
-  //   { "pattern": "auburnumcva.org", "custom_domain": true },
-  //   { "pattern": "www.auburnumcva.org", "custom_domain": true }
-  // ],
+  "routes": [
+    { "pattern": "auburnumcva.org", "custom_domain": true },
+    { "pattern": "www.auburnumcva.org", "custom_domain": true }
+  ],
   // Non-secret config. Secrets (TENANT_ID, CLIENT_ID, CLIENT_SECRET, and the
   // optional TURNSTILE_SECRET) are set separately and never committed.
   // Turnstile turns on once TURNSTILE_SITEKEY (public, below) and the
