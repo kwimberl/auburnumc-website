@@ -80,10 +80,36 @@ record (`include:spf.protection.outlook.com`) already covers them.
 
 1. In the church tenant, create a shared mailbox for `MAIL_SENDER`
    (`noreply@auburnumcva.org`).
-2. Register an app in Entra with the `Mail.Send` **application** permission
-   and grant admin consent. Limit it to that one mailbox with an Exchange
-   application access policy (or RBAC for Applications).
-3. Create a client secret, then store the three values as Worker secrets:
+2. Register a single-tenant app in Entra. Do **not** add the `Mail.Send`
+   permission there: an Entra grant covers every mailbox in the tenant and
+   overrides the limit set in the next step.
+3. Let the app send as that one mailbox only, using RBAC for Applications in
+   Exchange Online PowerShell. Take both IDs from the app's page under
+   **Enterprise applications** (App registrations shows a different Object
+   ID). Leave off `-DelegatedOrganization` when signing in with an account in
+   the church tenant itself.
+
+   ```powershell
+   Connect-ExchangeOnline -DelegatedOrganization <church tenant ID>
+
+   $appId  = "<Application ID>"
+   $objId  = "<Object ID>"
+   $mbx    = Get-Mailbox noreply@auburnumcva.org
+   $filter = "Guid -eq '$($mbx.Guid)'"
+   Get-Recipient -RecipientPreviewFilter $filter   # must list only noreply
+
+   New-ServicePrincipal -AppId $appId -ObjectId $objId -DisplayName "Auburn UMC Website Forms"
+   New-ManagementScope -Name "Website Forms noreply only" -RecipientRestrictionFilter $filter
+   New-ManagementRoleAssignment -App $objId -Role "Application Mail.Send" -CustomResourceScope "Website Forms noreply only"
+
+   # InScope must be True for noreply and False for office
+   Test-ServicePrincipalAuthorization -Identity $objId -Resource noreply@auburnumcva.org | Format-Table
+   Test-ServicePrincipalAuthorization -Identity $objId -Resource office@auburnumcva.org | Format-Table
+   ```
+
+   The scope follows the mailbox's GUID, so if the mailbox is ever deleted
+   and recreated, update the scope.
+4. Create a client secret, then store the three values as Worker secrets:
 
 ```sh
 npx wrangler secret put TENANT_ID
